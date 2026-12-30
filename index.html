@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cagantas Water Station - Customer Tracker</title>
+  <style>
+    :root {
+      --pink-card: #ffffff;
+      --pink-soft: #ffe4ee;
+      --pink-border: #f5c2d7;
+      --pink-accent: #d63384;
+      --pink-deep: #9d174d;
+      --pink-text: #4a152b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      background: linear-gradient(160deg, #fff0f5 0%, #ffe6f0 50%, #fdf2f8 100%);
+      color: var(--pink-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      min-height: 100vh;
+      touch-action: manipulation;
+    }
+
+    .app-wrap { max-width: 980px; margin: 0 auto; }
+
+    .station-card {
+      background: var(--pink-card);
+      border: 1px solid var(--pink-border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(214, 51, 132, 0.12);
+    }
+
+    .station-header {
+      background: linear-gradient(135deg, #f472b6 0%, #db2777 100%);
+      color: #fff;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .station-header h1 { margin: 0; font-size: 1.4rem; font-weight: 700; }
+    .station-header small { opacity: 0.92; display: block; margin-top: 2px; }
+
+    .price-box {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .price-box label { font-size: 0.9rem; font-weight: 600; color: #fff; white-space: nowrap; }
+
+    .price-box input {
+      width: 74px;
+      min-height: 40px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid #fff;
+      text-align: center;
+      font-weight: 700;
+      background: #fff;
+      color: var(--pink-deep);
+      font-size: 16px;
+    }
+
+    .card-body-pad { padding: 16px; }
+
+    .pink-alert {
+      background: var(--pink-soft);
+      border: 1px solid var(--pink-border);
+      color: var(--pink-deep);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .storage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--pink-border);
+      background: #fff8fb;
+      color: var(--pink-deep);
+      margin-bottom: 12px;
+    }
+
+    .storage-pill.warn {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--pink-border);
+      border-radius: 12px;
+    }
+
+    table.tracker-table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+      text-align: center;
+      background: #fff;
+    }
+
+    table.tracker-table th {
+      background: #be185d;
+      color: #fff;
+      font-weight: 600;
+      padding: 10px 8px;
+      border: 1px solid #db2777;
+      font-size: 0.88rem;
+    }
+
+    table.tracker-table td {
+      padding: 7px 6px;
+      border: 1px solid var(--pink-border);
+      vertical-align: middle;
+    }
+
+    table.tracker-table tfoot td {
+      background: #fce7f3;
+      border-top: 2px solid #f472b6;
+      font-weight: 700;
+      padding: 10px 8px;
+    }
+
+    .field-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px;
+      border: 1px solid var(--pink-border);
+      border-radius: 8px;
+      font-size: 16px;
+      color: var(--pink-text);
+      background: #fff;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--pink-accent);
+      box-shadow: 0 0 0 3px rgba(214, 51, 132, 0.16);
+    }
+
+    .gal-input { width: 82px; text-align: center; margin: 0 auto; display: block; }
+    .slash-input { width: 82px; text-align: center; font-weight: 700; color: var(--pink-deep); margin: 0 auto; display: block; }
+    .slash-input::placeholder { font-weight: 400; font-size: 13px; color: #b08398; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 640px) { .stats-grid { grid-template-columns: 1fr; } }
+
+    .stat-tile {
+      background: #fff8fb;
+      border: 1px solid var(--pink-border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-tile small { display: block; color: #7a495e; font-size: 0.82rem; }
+    .stat-tile strong { font-size: 1.25rem; margin-top: 4px; display: block; }
+
+    .actions-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+
+    .btn-pink {
+      background: #db2777; border: 1px solid #db2777; color: #fff;
+      border-radius: 10px; padding: 10px 16px; min-height: 44px; font-weight: 600; cursor: pointer;
+    }
+    .btn-outline-pink {
+      background: #fff; border: 1px solid #db2777; color: #be185d;
+      border-radius: 10px; padding: 10px 16px; min-height: 44px; font-weight: 600; cursor: pointer;
+    }
+    .btn-danger-soft {
+      background: #fff; border: 1px solid #dc3545; color: #dc3545;
+      border-radius: 10px; padding: 10px 16px; min-height: 44px; font-weight: 600; cursor: pointer; margin-left: auto;
+    }
+    .btn-remove {
+      background: #fff; border: 1px solid #dc3545; color: #dc3545;
+      border-radius: 8px; min-width: 38px; min-height: 38px; font-weight: 700; cursor: pointer;
+    }
+
+    .status-toast {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--pink-deep);
+      min-height: 1.2em;
+    }
+
+    .text-ok { color: #15803d; }
+    .text-bad { color: #b91c1c; }
+    .text-pink-bold { color: #be185d; }
+    .text-muted-soft { color: #9ca3af; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+      z-index: 9999; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-box {
+      background: #fff; border: 1px solid var(--pink-border); border-radius: 16px;
+      max-width: 480px; width: 100%; padding: 20px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+    }
+    .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+    .note-preview {
+      width: 100%;
+      min-height: 210px;
+      padding: 10px;
+      border: 1px solid var(--pink-border);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: var(--pink-text);
+      background: #fff8fb;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="station-card">
+      <div class="station-header">
+        <div>
+          <h1>Cagantas Water Station</h1>
+          <small>Customer Sales &amp; Payment Log</small>
+        </div>
+        <div class="price-box">
+          <label for="pricePerGal">Price / Gal (₱):</label>
+          <input type="number" id="pricePerGal" value="25" min="1" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="card-body-pad">
+        <div class="pink-alert">
+          <strong>How to use:</strong> Enter customer <strong>Name</strong> and <strong>Gals</strong>. Manually type <code>/</code> in <strong>Paid</strong> to compute earned (<code>Gals × Price</code>), or type <code>/</code> in <strong>Unpaid</strong> to add to unpaid total without counting as earned. Tap <strong>Save to Notes</strong> to copy the log and download a <code>.txt</code> note file.
+        </div>
+
+        <div class="storage-pill" id="storageBadge" aria-live="polite">
+          Storage: checking...
+        </div>
+
+        <div class="table-wrap">
+          <table class="tracker-table" id="waterTable">
+            <thead>
+              <tr>
+                <th style="width: 28%;">Names</th>
+                <th style="width: 13%;">Gals</th>
+                <th style="width: 13%;">Paid /</th>
+                <th style="width: 13%;">Unpaid</th>
+                <th style="width: 22%;">Amount Earned of Gals</th>
+                <th style="width: 11%;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+            <tfoot>
+              <tr>
+                <td style="text-align: left;">Sum:</td>
+                <td id="sumGals">0</td>
+                <td id="sumPaid" class="text-ok">0</td>
+                <td id="sumUnpaid" class="text-bad">₱0.00</td>
+                <td id="sumEarned" class="text-pink-bold">₱0.00</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <small>Total Paid Count (/)</small>
+            <strong id="cardPaidCount" class="text-ok">0</strong>
+          </div>
+          <div class="stat-tile">
+            <small>Total Unpaid Amount</small>
+            <strong id="cardUnpaidAmount" class="text-bad">₱0.00</strong>
+          </div>
+          <div class="stat-tile">
+            <small>Total Earned Amount</small>
+            <strong id="cardEarnedAmount" class="text-pink-bold">₱0.00</strong>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" class="btn-pink" id="addCustomerBtn">+ Add Customer</button>
+          <button type="button" class="btn-outline-pink" id="saveNotesBtn">Save to Notes</button>
+          <button type="button" class="btn-danger-soft" id="openClearBtn">Clear All</button>
+        </div>
+        <div class="status-toast" id="statusToast" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+    <div class="modal-box">
+      <h2 id="noteModalTitle" style="margin:0 0 8px;font-size:1.15rem;color:var(--pink-deep);">Saved Note Ready</h2>
+      <p style="margin:0 0 10px;font-size:0.9rem;">Paste into Google Keep, Samsung Notes, or Apple Notes—or open the downloaded <code>.txt</code> file.</p>
+      <textarea id="notePreview" class="note-preview" readonly></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline-pink" id="copyNoteBtn">Copy Text</button>
+        <button type="button" class="btn-outline-pink" id="downloadNoteBtn">Download .txt</button>
+        <button type="button" class="btn-outline-pink" id="osShareBtn" style="display:none;">More Share Apps…</button>
+        <button type="button" class="btn-pink" id="closeNoteBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="clearModal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:400px;">
+      <h2 style="margin:0 0 8px;font-size:1.15rem;color:var(--pink-deep);">Clear All Rows?</h2>
+      <p style="margin:0;">Remove all customer entries and reset the tracker?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline-pink" id="cancelClearBtn">Cancel</button>
+        <button type="button" class="btn-pink" id="confirmClearBtn">Yes, Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'cagantas_water_station_mobile_v1';
+      const DB_NAME = 'cagantas_water_db';
+      const STORE_NAME = 'tracker_state';
+
+      let memoryBackup = null;
+      let latestNoteText = '';
+      let storageMode = 'checking';
+      let isHydrating = false;
+
+      function updateStorageBadge() {
+        const badge = document.getElementById('storageBadge');
+        if (!badge) return;
+        const isWarn = storageMode.indexOf('memory-only') === 0;
+        badge.className = isWarn ? 'storage-pill warn' : 'storage-pill';
+        badge.textContent = isWarn
+          ? 'Storage: memory-only (will reset on reload — use Save to Notes or open in Chrome/Safari)'
+          : 'Storage: ' + storageMode;
+      }
+
+      function openDb() {
+        return new Promise(function (resolve) {
+          if (!('indexedDB' in window)) return resolve(null);
+          try {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = function () {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+              }
+            };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { resolve(null); };
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function readStorageAsync() {
+        let localData = null;
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            localData = JSON.parse(raw);
+            storageMode = 'localStorage';
+          }
+        } catch (e) {}
+
+        const db = await openDb();
+        if (db) {
+          try {
+            const idbData = await new Promise(function (resolve) {
+              const tx = db.transaction(STORE_NAME, 'readonly');
+              const store = tx.objectStore(STORE_NAME);
+              const getReq = store.get(STORAGE_KEY);
+              getReq.onsuccess = function () { resolve(getReq.result || null); };
+              getReq.onerror = function () { resolve(null); };
+            });
+            if (idbData && Array.isArray(idbData.rows) && idbData.rows.length > 0) {
+              storageMode = 'IndexedDB';
+              updateStorageBadge();
+              return idbData;
+            }
+          } catch (e) {}
+        }
+
+        if (localData) {
+          updateStorageBadge();
+          return localData;
+        }
+
+        if (memoryBackup) {
+          storageMode = 'memory-only';
+          updateStorageBadge();
+          return memoryBackup;
+        }
+
+        const canLocal = (function () {
+          try {
+            const t = '__cagantas_test__';
+            window.localStorage.setItem(t, '1');
+            window.localStorage.removeItem(t);
+            return true;
+          } catch (e) {
+            return false;
+          }
+        })();
+
+        storageMode = db ? 'IndexedDB' : (canLocal ? 'localStorage' : 'memory-only');
+        updateStorageBadge();
+        return null;
+      }
+
+      async function writeStorage(payload) {
+        memoryBackup = payload;
+        let savedSomewhere = false;
+
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          savedSomewhere = true;
+          storageMode = 'localStorage';
+        } catch (e) {}
+
+        const db = await openDb();
+        if (db) {
+          try {
+            await new Promise(function (resolve) {
+              const tx = db.transaction(STORE_NAME, 'readwrite');
+              tx.objectStore(STORE_NAME).put(payload, STORAGE_KEY);
+              tx.oncomplete = function () { resolve(true); };
+              tx.onerror = function () { resolve(false); };
+            });
+            savedSomewhere = true;
+            storageMode = 'IndexedDB';
+          } catch (e) {}
+        }
+
+        if (!savedSomewhere) {
+          storageMode = 'memory-only';
+          setStatus('Warning: Browser blocked saving. Records may disappear on reload.');
+        }
+        updateStorageBadge();
+      }
+
+      async function clearStorage() {
+        memoryBackup = null;
+        try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        const db = await openDb();
+        if (db) {
+          try {
+            await new Promise(function (resolve) {
+              const tx = db.transaction(STORE_NAME, 'readwrite');
+              tx.objectStore(STORE_NAME).delete(STORAGE_KEY);
+              tx.oncomplete = function () { resolve(true); };
+              tx.onerror = function () { resolve(false); };
+            });
+          } catch (e) {}
+        }
+      }
+
+      function getPrice() {
+        const val = parseFloat(document.getElementById('pricePerGal').value);
+        return isNaN(val) || val < 0 ? 25 : val;
+      }
+
+      function formatPeso(amount) { return '₱' + amount.toFixed(2); }
+
+      function setStatus(msg) {
+        document.getElementById('statusToast').textContent = msg;
+      }
+
+      function buildNoteText() {
+        const price = getPrice();
+        const now = new Date();
+        const dateLabel = now.toLocaleString([], {
+          year: 'numeric',
+          month: 'short',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        const lines = [
+          'Cagantas Water Station - Sales Log',
+          'Date: ' + dateLabel,
+          'Price / Gal: ' + formatPeso(price),
+          '----------------------------------------'
+        ];
+
+        let totalGals = 0, totalPaidCount = 0, totalUnpaidAmount = 0, totalEarnedAmount = 0;
+
+        document.querySelectorAll('#tableBody tr').forEach(function (row, idx) {
+          const rawName = row.querySelector('.name-input').value.trim();
+          const gals = parseFloat(row.querySelector('.gal-input').value) || 0;
+          const isPaid = row.querySelector('.paid-input').value.trim() === '/';
+          const isUnpaid = row.querySelector('.unpaid-input').value.trim() === '/';
+
+          if (!rawName && !gals && !isPaid && !isUnpaid) return;
+
+          const name = rawName || '(Unnamed)';
+          totalGals += gals;
+          let statusText = 'Pending';
+          if (isPaid) {
+            const earned = gals * price;
+            totalPaidCount += 1;
+            totalEarnedAmount += earned;
+            statusText = 'PAID (' + formatPeso(earned) + ')';
+          } else if (isUnpaid) {
+            const unpaid = gals * price;
+            totalUnpaidAmount += unpaid;
+            statusText = 'UNPAID (' + formatPeso(unpaid) + ')';
+          }
+
+          lines.push((idx + 1) + '. ' + name + ' | ' + gals + ' gal | ' + statusText);
+        });
+
+        lines.push('----------------------------------------');
+        lines.push('Total Gals: ' + totalGals);
+        lines.push('Paid Count (/): ' + totalPaidCount);
+        lines.push('Unpaid Amount: ' + formatPeso(totalUnpaidAmount));
+        lines.push('Earned Amount: ' + formatPeso(totalEarnedAmount));
+
+        return lines.join('\n');
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (e) {}
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function downloadNoteFile(text) {
+        const stamp = new Date().toISOString().slice(0, 10);
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'cagantas-water-log-' + stamp + '.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      const noteModal = document.getElementById('noteModal');
+      const notePreview = document.getElementById('notePreview');
+      const osShareBtn = document.getElementById('osShareBtn');
+
+      async function saveToNotes() {
+        latestNoteText = buildNoteText();
+        notePreview.value = latestNoteText;
+
+        const copied = await copyText(latestNoteText);
+        downloadNoteFile(latestNoteText);
+
+        osShareBtn.style.display = typeof navigator.share === 'function' ? 'inline-block' : 'none';
+        noteModal.classList.add('show');
+
+        setStatus(
+          copied
+            ? 'Copied note text & downloaded .txt file.'
+            : 'Downloaded .txt file. Use Copy Text in the modal to paste into Notes.'
+        );
+      }
+
+      function createRow(name, gals, paid, unpaid) {
+        const tr = document.createElement('tr');
+
+        const tdName = document.createElement('td');
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'field-input name-input';
+        nameInput.placeholder = 'Customer name';
+        nameInput.value = name || '';
+        tdName.appendChild(nameInput);
+
+        const tdGal = document.createElement('td');
+        const galInput = document.createElement('input');
+        galInput.type = 'number';
+        galInput.className = 'field-input gal-input';
+        galInput.min = '0';
+        galInput.step = '1';
+        galInput.inputMode = 'numeric';
+        galInput.placeholder = '0';
+        galInput.value = gals || '';
+        tdGal.appendChild(galInput);
+
+        const tdPaid = document.createElement('td');
+        const paidInput = document.createElement('input');
+        paidInput.type = 'text';
+        paidInput.className = 'field-input slash-input paid-input';
+        paidInput.maxLength = 1;
+        paidInput.placeholder = 'type /';
+        paidInput.value = paid || '';
+        tdPaid.appendChild(paidInput);
+
+        const tdUnpaid = document.createElement('td');
+        const unpaidInput = document.createElement('input');
+        unpaidInput.type = 'text';
+        unpaidInput.className = 'field-input slash-input unpaid-input';
+        unpaidInput.maxLength = 1;
+        unpaidInput.placeholder = 'type /';
+        unpaidInput.value = unpaid || '';
+        tdUnpaid.appendChild(unpaidInput);
+
+        const tdEarned = document.createElement('td');
+        tdEarned.className = 'earned-cell text-muted-soft';
+        tdEarned.textContent = '₱0.00';
+
+        const tdAction = document.createElement('td');
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-remove';
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', function () { tr.remove(); calculateTotals(); });
+        tdAction.appendChild(delBtn);
+
+        paidInput.addEventListener('input', function () {
+          if (paidInput.value.trim() === '/') unpaidInput.value = '';
+          calculateTotals();
+        });
+        unpaidInput.addEventListener('input', function () {
+          if (unpaidInput.value.trim() === '/') paidInput.value = '';
+          calculateTotals();
+        });
+        galInput.addEventListener('input', calculateTotals);
+        nameInput.addEventListener('input', saveData);
+
+        tr.append(tdName, tdGal, tdPaid, tdUnpaid, tdEarned, tdAction);
+        return tr;
+      }
+
+      function addRow(name, gals, paid, unpaid) {
+        document.getElementById('tableBody').appendChild(createRow(name, gals, paid, unpaid));
+        calculateTotals();
+      }
+
+      function saveData() {
+        if (isHydrating) return;
+        const rows = Array.from(document.querySelectorAll('#tableBody tr')).map(function (row) {
+          return {
+            name: row.querySelector('.name-input').value,
+            gals: row.querySelector('.gal-input').value,
+            paid: row.querySelector('.paid-input').value,
+            unpaid: row.querySelector('.unpaid-input').value
+          };
+        });
+        writeStorage({ price: document.getElementById('pricePerGal').value, rows: rows });
+      }
+
+      function calculateTotals() {
+        const price = getPrice();
+        let totalGals = 0, totalPaidCount = 0, totalUnpaidAmount = 0, totalEarnedAmount = 0;
+
+        document.querySelectorAll('#tableBody tr').forEach(function (row) {
+          const gals = parseFloat(row.querySelector('.gal-input').value) || 0;
+          const isPaid = row.querySelector('.paid-input').value.trim() === '/';
+          const isUnpaid = row.querySelector('.unpaid-input').value.trim() === '/';
+          const earnedCell = row.querySelector('.earned-cell');
+
+          totalGals += gals;
+          if (isPaid) {
+            const earned = gals * price;
+            totalPaidCount += 1;
+            totalEarnedAmount += earned;
+            earnedCell.textContent = formatPeso(earned);
+            earnedCell.className = 'earned-cell text-ok';
+            earnedCell.style.fontWeight = '700';
+          } else if (isUnpaid) {
+            totalUnpaidAmount += gals * price;
+            earnedCell.textContent = 'Unpaid';
+            earnedCell.className = 'earned-cell text-bad';
+            earnedCell.style.fontWeight = '700';
+          } else {
+            earnedCell.textContent = '₱0.00';
+            earnedCell.className = 'earned-cell text-muted-soft';
+            earnedCell.style.fontWeight = '400';
+          }
+        });
+
+        document.getElementById('sumGals').textContent = totalGals;
+        document.getElementById('sumPaid').textContent = totalPaidCount;
+        document.getElementById('sumUnpaid').textContent = formatPeso(totalUnpaidAmount);
+        document.getElementById('sumEarned').textContent = formatPeso(totalEarnedAmount);
+        document.getElementById('cardPaidCount').textContent = totalPaidCount;
+        document.getElementById('cardUnpaidAmount').textContent = formatPeso(totalUnpaidAmount);
+        document.getElementById('cardEarnedAmount').textContent = formatPeso(totalEarnedAmount);
+        saveData();
+      }
+
+      document.getElementById('pricePerGal').addEventListener('input', calculateTotals);
+      document.getElementById('addCustomerBtn').addEventListener('click', function () { addRow('', '', '', ''); });
+      document.getElementById('saveNotesBtn').addEventListener('click', saveToNotes);
+
+      document.getElementById('copyNoteBtn').addEventListener('click', async function () {
+        const ok = await copyText(latestNoteText);
+        setStatus(ok ? 'Copied note text to clipboard.' : 'Select and copy the text in the box.');
+      });
+      document.getElementById('downloadNoteBtn').addEventListener('click', function () {
+        downloadNoteFile(latestNoteText);
+        setStatus('Downloaded .txt note file.');
+      });
+      osShareBtn.addEventListener('click', async function () {
+        try {
+          await navigator.share({ title: 'Cagantas Water Station Log', text: latestNoteText });
+          setStatus('Shared via system share sheet.');
+        } catch (err) {
+          if (err && err.name !== 'AbortError') setStatus('System share unavailable here.');
+        }
+      });
+      document.getElementById('closeNoteBtn').addEventListener('click', function () { noteModal.classList.remove('show'); });
+      noteModal.addEventListener('click', function (e) { if (e.target === noteModal) noteModal.classList.remove('show'); });
+
+      const modal = document.getElementById('clearModal');
+      document.getElementById('openClearBtn').addEventListener('click', function () { modal.classList.add('show'); });
+      document.getElementById('cancelClearBtn').addEventListener('click', function () { modal.classList.remove('show'); });
+      document.getElementById('confirmClearBtn').addEventListener('click', async function () {
+        document.getElementById('tableBody').innerHTML = '';
+        await clearStorage();
+        addRow('', '', '', '');
+        setStatus('Cleared all rows.');
+        modal.classList.remove('show');
+      });
+      modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.remove('show'); });
+
+      window.addEventListener('pagehide', saveData);
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') saveData();
+      });
+
+      (async function init() {
+        isHydrating = true;
+        const saved = await readStorageAsync();
+        if (saved && Array.isArray(saved.rows) && saved.rows.length > 0) {
+          if (saved.price) document.getElementById('pricePerGal').value = saved.price;
+          saved.rows.forEach(function (r) { addRow(r.name, r.gals, r.paid, r.unpaid); });
+        } else {
+          addRow('', '', '', '');
+          addRow('', '', '', '');
+          addRow('', '', '', '');
+        }
+        isHydrating = false;
+        calculateTotals();
+      })();
+    })();
+  </script>
+</body>
+</html>
